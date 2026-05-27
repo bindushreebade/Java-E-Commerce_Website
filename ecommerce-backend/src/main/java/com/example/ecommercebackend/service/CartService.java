@@ -1,0 +1,77 @@
+package com.example.ecommercebackend.service;
+
+import com.example.ecommercebackend.model.CartItem;
+import com.example.ecommercebackend.model.Product;
+
+import com.example.ecommercebackend.repository.CartRepository;
+import com.example.ecommercebackend.repository.ProductRepository;
+
+import org.springframework.stereotype.Service;
+
+import java.util.List;
+
+@Service
+public class CartService {
+
+    private final CartRepository cartRepository;
+
+    private final ProductRepository productRepository;
+
+    public CartService(
+
+            CartRepository cartRepository,
+
+            ProductRepository productRepository
+
+    ) {
+
+        this.cartRepository = cartRepository;
+
+        this.productRepository = productRepository;
+    }
+
+    public String addToCart(
+
+            Long productId,
+
+            String userEmail
+
+    ) {
+
+        Product product =
+                productRepository.findById(productId)
+                        .orElseThrow();
+
+        CartItem item = new CartItem();
+
+        item.setUserEmail(userEmail);
+
+        item.setProductId(product.getId());
+
+        item.setProductName(product.getName());
+
+        item.setPrice(product.getPrice());
+
+        item.setQuantity(1);
+
+        item.setImageUrl(product.getImageUrl());
+
+        cartRepository.save(item);
+
+        return "Added To Cart";
+    }
+
+    public List<CartItem> getCart(
+            String userEmail
+    ) {
+
+        return cartRepository.findByUserEmail(
+                userEmail
+        );
+    }
+
+    public void removeFromCart(Long id) {
+
+        cartRepository.deleteById(id);
+    }
+}
