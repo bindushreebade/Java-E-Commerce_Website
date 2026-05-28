@@ -17,12 +17,15 @@ public class JwtUtil {
             );
 
     public static String generateToken(
-            String email
+            String email,
+            String role
     ) {
 
         return Jwts.builder()
 
                 .setSubject(email)
+
+                .claim("role", role)
 
                 .setIssuedAt(new Date())
 

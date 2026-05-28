@@ -64,4 +64,19 @@ public class CartController {
 
         cartService.removeFromCart(id);
     }
+    @PutMapping("/{id}")
+
+    public void updateQuantity(
+
+            @PathVariable Long id,
+
+            @RequestParam int quantity
+
+    ) {
+
+        cartService.updateQuantity(
+                id,
+                quantity
+        );
+    }
 }

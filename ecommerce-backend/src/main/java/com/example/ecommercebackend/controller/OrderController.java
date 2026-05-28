@@ -2,9 +2,15 @@ package com.example.ecommercebackend.controller;
 
 import com.example.ecommercebackend.dto.OrderRequest;
 
+import com.example.ecommercebackend.model.OrderEntity;
+
 import com.example.ecommercebackend.service.OrderService;
 
+import org.springframework.security.core.Authentication;
+
 import org.springframework.web.bind.annotation.*;
+
+import java.util.List;
 
 @RestController
 
@@ -27,13 +33,36 @@ public class OrderController {
 
     public String placeOrder(
 
-            @RequestBody OrderRequest request
+            @RequestBody OrderRequest request,
+
+            Authentication authentication
 
     ) {
 
         return orderService.placeOrder(
                 request,
-                "bindu@gmail.com"
+                authentication.getName()
+        );
+    }
+
+    @PostMapping("/cart")
+
+    public String placeCartOrder(
+            Authentication authentication
+    ) {
+
+        return orderService.placeCartOrder(
+                authentication.getName()
+        );
+    }
+    @GetMapping("/my-orders")
+
+    public List<OrderEntity> getMyOrders(
+            Authentication authentication
+    ) {
+
+        return orderService.getMyOrders(
+                authentication.getName()
         );
     }
 }

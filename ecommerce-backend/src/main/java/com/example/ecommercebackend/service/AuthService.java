@@ -79,7 +79,8 @@ public class AuthService {
         }
 
         return JwtUtil.generateToken(
-                user.getEmail()
+                user.getEmail(),
+                user.getRole()
         );
     }
 }

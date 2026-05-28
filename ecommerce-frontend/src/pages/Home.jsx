@@ -1,7 +1,8 @@
-import { useEffect, useState, useContext } from "react";
-import axios from "axios";
+import { useEffect, useState } from "react";
+
 import { useNavigate } from "react-router-dom";
-import { CartContext } from "../context/CartContext";
+
+import API from "../api";
 
 function Home() {
 
@@ -9,20 +10,54 @@ function Home() {
 
     const navigate = useNavigate();
 
-    const { cart, addToCart } = useContext(CartContext);
-
     useEffect(() => {
 
-        axios
-            .get("http://localhost:8080/api/products")
-            .then((res) => {
-                setProducts(res.data);
-            })
-            .catch((err) => {
-                console.log(err);
-            });
+        fetchProducts();
 
     }, []);
+
+    const fetchProducts = async () => {
+
+        try {
+
+            const res = await API.get(
+                "/api/products"
+            );
+
+            setProducts(res.data);
+
+        } catch (err) {
+
+            console.log(err);
+        }
+    };
+
+    const addToCart = async (productId) => {
+
+        try {
+
+            await API.post(
+                `/api/cart/${productId}`
+            );
+
+            alert("Added To Cart");
+
+        } catch (err) {
+
+            console.log(err);
+
+            alert("Please Login First");
+        }
+    };
+
+    const logout = () => {
+
+        localStorage.removeItem("token");
+
+        alert("Logged Out");
+
+        navigate("/login");
+    };
 
     return (
 
@@ -34,12 +69,44 @@ function Home() {
                     E-Commerce Store
                 </h1>
 
-                <button
-                    onClick={() => navigate("/cart")}
-                    className="bg-black text-white px-5 py-2 rounded-xl"
-                >
-                    Cart ({cart.length})
-                </button>
+                <div className="flex gap-4">
+
+                    <button
+
+                        onClick={() => navigate("/cart")}
+
+                        className="bg-black text-white px-5 py-2 rounded-lg"
+                    >
+                        Cart
+                    </button>
+
+                    <button
+
+                        onClick={() => navigate("/admin")}
+
+                        className="bg-blue-500 text-white px-5 py-2 rounded-lg"
+                    >
+                        Admin
+                    </button>
+
+                    <button
+
+                        onClick={logout}
+
+                        className="bg-red-500 text-white px-5 py-2 rounded-lg"
+                    >
+                        Logout
+                    </button>
+                    <button
+
+                        onClick={() => navigate("/orders")}
+
+                        className="bg-green-500 text-white px-5 py-2 rounded-lg"
+                    >
+                        Orders
+                    </button>
+
+                </div>
 
             </div>
 
@@ -53,12 +120,9 @@ function Home() {
                     >
 
                         <img
-                            src={
-                                product.imageUrl ||
-                                "https://via.placeholder.com/300"
-                            }
+                            src={product.imageUrl}
                             alt={product.name}
-                            className="w-full h-64 object-cover rounded-xl"
+                            className="w-full h-72 object-cover rounded-xl"
                         />
 
                         <h2 className="text-2xl font-semibold mt-4">
@@ -78,11 +142,16 @@ function Home() {
                         </p>
 
                         <button
-                            onClick={() => addToCart(product)}
-                            className="mt-4 w-full bg-black text-white py-2 rounded-xl hover:bg-gray-800"
+
+                            onClick={() =>
+                                addToCart(product.id)
+                            }
+
+                            className="mt-4 w-full bg-black text-white py-3 rounded-xl hover:bg-gray-800"
                         >
                             Add To Cart
                         </button>
+
 
                     </div>
                 ))}

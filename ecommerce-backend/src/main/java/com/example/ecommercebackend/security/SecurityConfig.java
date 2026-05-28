@@ -22,7 +22,7 @@ import org.springframework.security.web.
 
 import org.springframework.security.web.authentication.
         UsernamePasswordAuthenticationFilter;
-import org.springframework.http.HttpMethod;
+
 @Configuration
 public class SecurityConfig {
 
@@ -66,6 +66,11 @@ public class SecurityConfig {
                         .requestMatchers(
                                 HttpMethod.POST,
                                 "/api/products/add"
+                        ).hasRole("ADMIN")
+
+                        .requestMatchers(
+                                HttpMethod.DELETE,
+                                "/api/products/**"
                         ).hasRole("ADMIN")
 
                         .requestMatchers(

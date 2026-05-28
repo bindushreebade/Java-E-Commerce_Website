@@ -42,6 +42,17 @@ public class CartService {
                 productRepository.findById(productId)
                         .orElseThrow();
 
+        List<CartItem> cartItems = cartRepository.findByUserEmail(userEmail);
+
+        for(CartItem item : cartItems){
+            if(item.getProductId().equals(productId)){
+                item.setQuantity(item.getQuantity()+1);
+                cartRepository.save(item);
+
+                return "Cart Updated";
+            }
+        }
+
         CartItem item = new CartItem();
 
         item.setUserEmail(userEmail);
@@ -68,6 +79,29 @@ public class CartService {
         return cartRepository.findByUserEmail(
                 userEmail
         );
+    }
+    public void updateQuantity(
+
+            Long id,
+
+            int quantity
+
+    ) {
+
+        CartItem item =
+                cartRepository.findById(id)
+                        .orElseThrow();
+
+        if (quantity <= 0) {
+
+            cartRepository.delete(item);
+
+            return;
+        }
+
+        item.setQuantity(quantity);
+
+        cartRepository.save(item);
     }
 
     public void removeFromCart(Long id) {

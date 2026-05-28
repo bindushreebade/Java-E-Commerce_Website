@@ -94,6 +94,10 @@ function AdminDashboard() {
                 alert("Deleted");
 
                 fetchProducts();
+            })
+            .catch((err) => {
+                console.log(err);
+                alert("Access Denied");
             });
     };
 
